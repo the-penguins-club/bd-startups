@@ -1,0 +1,110 @@
+name: Check README links
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only preview the issue; do not create it"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    outputs:
+      has_dead_links: ${{ steps.check.outputs.has_dead_links }}
+      dead_links: ${{ steps.check.outputs.dead_links }}
+      report_hash: ${{ steps.check.outputs.report_hash }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check links
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The schedule fires weekly; this runs it on alternate weeks.
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            week_index=$(( $(date -u +%s) / 604800 ))
+            if (( week_index % 2 == 1 )); then
+              echo "Skipping this week; checks run every two weeks."
+              exit 0
+            fi
+          fi
+
+          bash .github/scripts/check-dead-links.sh dead-links.tsv
+
+          if [[ -s dead-links.tsv ]]; then
+            has_dead_links=true
+          else
+            has_dead_links=false
+          fi
+
+          report_hash="$(cut -f1 dead-links.tsv | sort -u | sha256sum | cut -d' ' -f1)"
+
+          echo "has_dead_links=$has_dead_links" >> "$GITHUB_OUTPUT"
+          echo "report_hash=$report_hash" >> "$GITHUB_OUTPUT"
+
+          delimiter="DEAD_LINKS_$(date +%s%N)"
+          {
+            echo "dead_links<<$delimiter"
+            cat dead-links.tsv
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  create-issue:
+    needs: check-links
+    if: needs.check-links.outputs.has_dead_links == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEAD_LINKS: ${{ needs.check-links.outputs.dead_links }}
+      REPORT_HASH: ${{ needs.check-links.outputs.report_hash }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Create issue if this report is new
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          marker="<!-- dead-link-report:${REPORT_HASH} -->"
+
+          {
+            printf 'The scheduled README link check found links that need review:\n\n'
+            while IFS=$'\t' read -r url status; do
+              [[ -n "$url" ]] || continue
+              printf -- '- `%s` — HTTP `%s`\n' "$url" "$status"
+            done <<< "$DEAD_LINKS"
+            printf '\n%s\n' "$marker"
+          } > issue-body.md
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" == "true" ]]; then
+            echo "Dry run; no issue will be created. Proposed issue body:"
+            cat issue-body.md
+            exit 0
+          fi
+
+          if gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state all \
+            --limit 1000 \
+            --json body \
+            --jq '.[].body // ""' | grep -Fq -- "$marker"; then
+            echo "An issue for this exact set of dead links already exists."
+            exit 0
+          fi
+
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Dead links found in README" \
+            --body-file issue-body.md

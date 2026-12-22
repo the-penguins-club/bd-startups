@@ -2,7 +2,7 @@ name: Check README links
 
 on:
   schedule:
-    - cron: "0 3 * * 1"
+    - cron: "0 1 * * 6"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,7 +22,7 @@ jobs:
       dead_links: ${{ steps.check.outputs.dead_links }}
       report_hash: ${{ steps.check.outputs.report_hash }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check links
         id: check

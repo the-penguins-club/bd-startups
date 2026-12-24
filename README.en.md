@@ -73,7 +73,8 @@
 - [**`Kisti`**](https://kisti.io/) : Kisti is a "Buy Now, Pay Later" Platform where you buy now pay in 4 split  ***(Last Updated: 2026.11.26)***
 - [**`KomKoto`**](https://komkoto.bd/) : Tech price comparison for Bangladesh: phones, laptops and PC parts across 22 shops, with price drop alerts. ***(Last Update: 2026.11.27)***
 - [**`Golpo Health`**](https://golpohealth.com/) : Bangla-first family health app: explains medical reports in simple words, reminds medicine times, finds the right doctor, with free health guides. ***(Last Update: 2026.12.12)***
-- [**`brittoo.xyz`**](https://brittoo.xyz/) : Supercharged product rental platform. Own less, access more. ***(Last Update: 2026.12.22)***
+- [**`Brittoo`**](https://brittoo.xyz/) : A peer-to-peer rental and second-hand marketplace in Bangladesh. Let your unused stuff pay for your lunch.
+ ***(Last Update: 2026.12.24)***
 <!---   
 [**`EN-NAME`**](WEBSITE-URL) : EN-DESCRIPTION। ***(Last Update: EN-YYYY.MM.DD)***
 --->

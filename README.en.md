@@ -73,6 +73,7 @@
 - [**`Kisti`**](https://kisti.io/) : Kisti is a "Buy Now, Pay Later" Platform where you buy now pay in 4 split  ***(Last Updated: 2026.11.26)***
 - [**`KomKoto`**](https://komkoto.bd/) : Tech price comparison for Bangladesh: phones, laptops and PC parts across 22 shops, with price drop alerts. ***(Last Update: 2026.11.27)***
 - [**`Golpo Health`**](https://golpohealth.com/) : Bangla-first family health app: explains medical reports in simple words, reminds medicine times, finds the right doctor, with free health guides. ***(Last Update: 2026.12.12)***
+- [**`ayroam`**](https://ayroam.com/) : Online travel agency in Dhaka. Type your trip in one sentence, in English, Bangla or Banglish, and it fills the flight search, with fares in taka. ***(Last Update: 2026.12.24)***
 <!---   
 [**`EN-NAME`**](WEBSITE-URL) : EN-DESCRIPTION। ***(Last Update: EN-YYYY.MM.DD)***
 --->
